@@ -1,0 +1,128 @@
+# OpenDeRisk — PVC + Deployment + Service (namespace vishanti-sre).
+# Boots from public images: clones OpenDeRisk, uv sync, then derisk quickstart (no local Docker image).
+# Secret: kubectl apply -f secret.yaml
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: openderisk-data
+  namespace: vishanti-sre
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: manual-storage
+  volumeName: openderisk-pv
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openderisk
+  namespace: vishanti-sre
+  labels:
+    app: openderisk
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openderisk
+  template:
+    metadata:
+      labels:
+        app: openderisk
+    spec:
+      initContainers:
+        - name: clone
+          image: docker.io/alpine/git:latest
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              rm -rf /work/* /work/.[!.]* 2>/dev/null || true
+              git clone https://github.com/derisk-ai/OpenDerisk.git /tmp/odr
+              cd /tmp/odr && git checkout bb282126
+              cp -a /tmp/odr/. /work/
+          volumeMounts:
+            - name: work
+              mountPath: /work
+      containers:
+        - name: openderisk
+          image: ghcr.io/astral-sh/uv:python3.11-bookworm-slim
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 7777
+          env:
+            - name: HOME
+              value: /data
+            - name: UV_LINK_MODE
+              value: copy
+          envFrom:
+            - secretRef:
+                name: openderisk-env
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential curl git
+              rm -rf /var/lib/apt/lists/*
+              mkdir -p /data/logs /data/files /data/sandbox-work /data/skills /data/.derisk
+              cd /work
+              rm -rf .venv
+              uv venv .venv
+              export VIRTUAL_ENV=/work/.venv
+              uv pip install --python .venv/bin/python \
+                -e "packages/derisk-core[client,cli,agent,simple_framework,framework,code,proxy_openai]" \
+                -e "packages/derisk-ext[rag,storage_chromadb,storage_oss2]" \
+                -e packages/derisk-serve -e packages/derisk-client -e packages/derisk-app \
+                rapidfuzz
+              exec .venv/bin/derisk quickstart -h 0.0.0.0 -p 7777
+          startupProbe:
+            tcpSocket:
+              port: 7777
+            periodSeconds: 15
+            failureThreshold: 80
+          readinessProbe:
+            tcpSocket:
+              port: 7777
+            initialDelaySeconds: 5
+            periodSeconds: 15
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: "500m"
+              memory: 1Gi
+            limits:
+              cpu: "4"
+              memory: 8Gi
+          volumeMounts:
+            - name: work
+              mountPath: /work
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: work
+          emptyDir: {}
+        - name: data
+          persistentVolumeClaim:
+            claimName: openderisk-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: openderisk
+  namespace: vishanti-sre
+spec:
+  type: NodePort
+  selector:
+    app: openderisk
+  ports:
+    - name: http
+      port: 7777
+      targetPort: 7777
+      nodePort: 30112

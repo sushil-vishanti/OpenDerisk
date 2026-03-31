@@ -1,3 +1,7 @@
+# Runtime state — never commit live data or developer-local config (C-2 fix)
+derisk.db
+derisk.json
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

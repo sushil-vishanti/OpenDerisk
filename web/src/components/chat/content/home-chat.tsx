@@ -1146,7 +1146,7 @@ const [recommendedMcps, setRecommendedMcps] = useState<any[]>([]);
             <span className="text-orange-500 ml-2">Defend.</span>
           </h1>
           <p className="text-gray-500 dark:text-gray-400 text-base">
-            OpenDeRisk—AI原生风险智能系统，为每个应用系统提供一个7*24H的AI系统数字管家
+            {t('home_subtitle', 'OpenDeRisk — AI-native risk intelligence system. Provide a 7*24H AI system digital butler for each application system.')}
           </p>
         </div>
 
@@ -1189,7 +1189,7 @@ const [recommendedMcps, setRecommendedMcps] = useState<any[]>([]);
             />
 
             <Input.TextArea
-              placeholder="分配一个任务或提问任何问题"
+              placeholder={t('home_input_placeholder', 'Assign a task or ask any question')}
               className="!text-lg !bg-transparent !border-0 !resize-none placeholder:!text-gray-400 !text-gray-800 dark:!text-gray-200 !shadow-none !p-2 mb-4"
               autoSize={{ minRows: 2, maxRows: 20 }}
               value={userInput}
@@ -1297,49 +1297,49 @@ const [recommendedMcps, setRecommendedMcps] = useState<any[]>([]);
         <div className="flex flex-wrap justify-center gap-10 mt-10 max-w-4xl">
           <QuickActionButton 
             icon={<HeartOutlined />} 
-            text="AI应用健康" 
+            text={t('home_quick_app_health', 'AI App Health')}
             bgColor="bg-gradient-to-br from-blue-400 to-blue-500"
             iconColor="text-white"
           />
           <QuickActionButton 
             icon={<CodeOutlined />} 
-            text="AI代码风险" 
+            text={t('home_quick_code_risk', 'AI Code Risk')}
             bgColor="bg-gradient-to-br from-orange-400 to-amber-500"
             iconColor="text-white"
           />
           <QuickActionButton 
             icon={<CloudServerOutlined />} 
-            text="AI基础设施" 
+            text={t('home_quick_infra', 'AI Infrastructure')}
             bgColor="bg-gradient-to-br from-red-400 to-red-500"
             iconColor="text-white"
           />
           <QuickActionButton 
             icon={<SwapOutlined />} 
-            text="AI变更风险" 
+            text={t('home_quick_change_risk', 'AI Change Risk')}
             bgColor="bg-gradient-to-br from-emerald-400 to-green-500"
             iconColor="text-white"
           />
           <QuickActionButton 
             icon={<DatabaseOutlined />} 
-            text="AI存储容量" 
+            text={t('home_quick_storage', 'AI Storage Capacity')}
             bgColor="bg-gradient-to-br from-teal-400 to-cyan-500"
             iconColor="text-white"
           />
           <QuickActionButton 
             icon={<AlertOutlined />} 
-            text="AI应急风险" 
+            text={t('home_quick_incident', 'AI Incident Risk')}
             bgColor="bg-gradient-to-br from-orange-500 to-red-500"
             iconColor="text-white"
           />
           <QuickActionButton 
             icon={<GlobalOutlined />} 
-            text="AI环境风险" 
+            text={t('home_quick_env_risk', 'AI Environment Risk')}
             bgColor="bg-gradient-to-br from-slate-400 to-gray-500"
             iconColor="text-white"
           />
           <QuickActionButton 
             icon={<RobotOutlined />} 
-            text="自定义智能体" 
+            text={t('home_quick_custom_agent', 'Custom Agent')}
             isOutline={true}
             iconColor="text-gray-400 dark:text-gray-500"
             onClick={() => router.push('/application/app')}

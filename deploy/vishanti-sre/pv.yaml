@@ -1,0 +1,17 @@
+# HostPath PV for single-node VSO-style clusters (storageClass: manual-storage).
+# Path must exist on the node or use type DirectoryOrCreate (kubelet creates it).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: openderisk-pv
+spec:
+  capacity:
+    storage: 20Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual-storage
+  volumeMode: Filesystem
+  hostPath:
+    path: /mnt/data/openderisk
+    type: DirectoryOrCreate

@@ -1,0 +1,54 @@
+# OpenDeRisk on Kubernetes (vishanti-sre): local SQLite + local file storage.
+# LLM keys via environment (see deployment envFrom secret).
+
+[system]
+language = "${env:DERISK_LANG:-en}"
+log_level = "INFO"
+api_keys = []
+encrypt_key = "${env:ENCRYPT_KEY:-replace-with-long-random-secret}"
+
+[service.web]
+host = "0.0.0.0"
+port = 7777
+model_storage = "database"
+web_url = "${env:DERISK_WEB_URL:-http://localhost:7777}"
+
+[service.web.database]
+type = "sqlite"
+path = "/data/derisk.db"
+
+[service.web.trace]
+file = "/data/logs/derisk_webserver_tracer.jsonl"
+
+[service.model.worker]
+host = "127.0.0.1"
+
+[agent.llm]
+temperature = 0.5
+
+[[agent.llm.provider]]
+provider = "openai"
+api_base = "${env:OPENAI_API_BASE:-https://api.openai.com/v1}"
+api_key = "${env:OPENAI_API_KEY:-}"
+
+[[agent.llm.provider.model]]
+name = "gpt-4"
+temperature = 0.7
+max_new_tokens = 4096
+
+[[serves]]
+type = "file"
+default_backend = "local"
+
+[[serves.backends]]
+type = "local"
+storage_path = "/data/files"
+
+[sandbox]
+type = "local"
+template_id = ""
+user_id = "derisk"
+agent_name = "derisk"
+repo_url = ""
+work_dir = "/data/sandbox-work"
+skill_dir = "/data/skills"

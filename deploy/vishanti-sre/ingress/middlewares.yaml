@@ -1,0 +1,22 @@
+# Traefik middlewares for OpenDeRisk (namespace vishanti-sre).
+# Same pattern as vishanti-agents/deploy/vso-dev/ingress/middlewares.yaml
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: vso-forwarded-headers
+  namespace: vishanti-sre
+spec:
+  headers:
+    customRequestHeaders:
+      X-Forwarded-Proto: "https"
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: openderisk-stripprefix
+  namespace: vishanti-sre
+spec:
+  stripPrefix:
+    prefixes:
+      - /openderisk
